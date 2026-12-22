@@ -19,15 +19,24 @@ git clone https://github.com/lepetytt/leppi-dl ~/.agents/skills/leppi-dl
 mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/leppi-dl ~/.claude/skills/leppi-dl
 ```
 
-The first line is for Codex, the second lets Claude Code see the same folder. Then open a new session. To update: `git -C ~/.agents/skills/leppi-dl pull`.
+The first line puts the skill where Codex looks, the second shows the same folder to Claude Code. Then open a new session and type `/leppi-dl` in Claude Code: if it is offered, the skill is there.
 
-You need a Mac with Claude Code or Codex. The chat on claude.ai will not do: the script has to run on your computer.
+To update, `git -C ~/.agents/skills/leppi-dl pull`. To remove, delete both `leppi-dl` folders, or ask the agent to.
+
+You need a Mac with [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex). The chat on claude.ai will not do: the script has to run on your computer.
 
 Two free programs make it better, and the agent asks before installing them: `aria2` downloads in several connections (without it the file comes in one, but still resumes), `ffmpeg` joins videos that come in pieces.
 
 ```bash
 brew install aria2 ffmpeg
 ```
+
+That needs [Homebrew](https://brew.sh). Don't have it? Skip this step: everything but the extra speed and the `.m3u8` videos works without it.
+
+**The first time**, two things may pop up, and both are fine:
+
+- a window from Apple offering the Command Line Tools: they bring `git` and `python3`, press Install;
+- questions from the agent whether it may run a command or use the network: it is about to run the script from this folder.
 
 ## Use
 
@@ -74,7 +83,7 @@ The script talks only to the server in your link. No accounts, no statistics. Pr
 ```
 SKILL.md                  ← what the agent reads
 scripts/dl.py             ← the tool: one Python file, no packages
-tests/run.py              ← 20 tests against a local server that misbehaves on purpose
+tests/run.py              ← 21 tests against a local server that misbehaves on purpose
 references/sources.md     ← Hugging Face, Google Drive, archive.org and others
 references/findings.md    ← what was measured
 ```
@@ -95,9 +104,13 @@ Linux (it should mostly work), Windows (it will not), and a full download starte
 
 > Поставь мне этот скилл: https://github.com/lepetytt/leppi-dl
 
+Агент спросит, можно ли выполнить команды и выйти в сеть. Это нормально. На новом Mac может появиться окно Apple с предложением поставить Command Line Tools: соглашайся, без них не будет `git` и `python3`.
+
 Потом открой новый чат и попробуй: «скачай `<ссылка>`». В Codex лучше назвать скилл: «скачай через leppi-dl `<ссылка>`».
 
-**Что нужно.** Mac и приложение Claude Code или Codex. Обычный чат на claude.ai не подойдёт. Агент может предложить поставить `aria2` и `ffmpeg`: это бесплатные программы, с первой файлы качаются в несколько потоков, вторая склеивает видео из кусков.
+**Что нужно.** Mac и приложение Claude Code или Codex. Обычный чат на claude.ai не подойдёт. Агент может предложить поставить `aria2` и `ffmpeg`: это бесплатные программы, с первой файлы качаются в несколько потоков, вторая склеивает видео из кусков. Они ставятся через [Homebrew](https://brew.sh). Нет его — пропусти: загрузка и докачка работают и так, просто в один поток.
+
+**Удалить.** Попроси агента: «удали скилл leppi-dl».
 
 **Чего не умеет.** YouTube, защищённое и платное видео, вход на сайты за тебя. Если всё упирается в твой интернет, быстрее не станет, и агент так и скажет.
 

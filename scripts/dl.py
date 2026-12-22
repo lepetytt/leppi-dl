@@ -331,6 +331,8 @@ def cmd_check():
     say(f"Advice:    -n {pick}. " + (
         "One connection does not fill the line, splitting helps." if best > 1.5 * max(one, 0.01) else
         "Splitting gives almost nothing: the limit is the line or the server itself."))
+    if pick > 1 and not shutil.which("aria2c"):
+        say("Note:      aria2 is not installed, so `get` will use one connection. `brew install aria2` gives the rest.")
     if p["size"] and best > 0:
         t = p["size"] / best / 1e6
         say(f"Estimate:  {f'{t:.0f} s' if t < 90 else span(t)} or more for the whole file; usually longer, the line varies and the end goes slower")
@@ -395,7 +397,7 @@ def cmd_get():
     if bad:
         stop(bad)
     name = file_name(p, ARGS.url)
-    out = os.path.expanduser(ARGS.output or "~/Downloads")
+    out = os.path.expanduser(ARGS.output or "~/Downloads/")
     path = os.path.abspath(os.path.join(out, name) if os.path.isdir(out) or out.endswith("/") else out)
     if looks_like_page(p, name):
         stop("the link leads to a web page, not a file: a sign-in, a warning or a preview page")
@@ -423,6 +425,8 @@ def cmd_get():
     fresh = not p["ranges"]
     say(f"{'Resuming' if resuming and not fresh else 'Downloading'} {name}, {human(p['size'])}, connections: {n}")
     say(f"To: {path}")
+    if p["ranges"] and not has_aria and ARGS.n > 1:
+        say("aria2 is not installed, so one connection only")
     global LOG
     LOG = Log(path, p["size"], lambda: min(on_disk(path), p["size"] or 1 << 62))
     t0, idle, rc = time.time(), 0, 1
@@ -578,7 +582,7 @@ def cmd_hls():
     if not shutil.which("ffmpeg"):
         stop("ffmpeg is needed")
 
-    out = os.path.expanduser(ARGS.output or "~/Downloads")
+    out = os.path.expanduser(ARGS.output or "~/Downloads/")
     path = os.path.abspath(os.path.join(out, "video.mp4") if os.path.isdir(out) or out.endswith("/") else out)
     if os.path.exists(path):
         stop(f"the file is already there: {path}. Not writing over it, give another name with -o")

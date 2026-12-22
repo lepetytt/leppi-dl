@@ -49,9 +49,9 @@ class S(http.server.ThreadingHTTPServer):
 srv = S(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 U = f"http://127.0.0.1:{srv.server_port}/"
 
-def run(*a, kill=None, term=None, state="state", path=None):
+def run(*a, kill=None, term=None, state="state", path=None, home=None):
     p = subprocess.Popen([sys.executable, DL, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
-                         env={**os.environ, "DL_STATE": os.path.join(ROOT, state), **({"PATH": path} if path else {})})
+                         env={**os.environ, "DL_STATE": os.path.join(ROOT, state), **({"PATH": path} if path else {}), **({"HOME": home} if home else {})})
     if kill:
         time.sleep(kill); os.killpg(p.pid, signal.SIGINT)
     if term:   # only the script itself gets the signal, as when an agent stops a background job
@@ -63,6 +63,9 @@ def same(p, data=DATA): return os.path.exists(p) and open(p, "rb").read() == dat
 def clean(dirname, only): return sorted(os.listdir(dirname)) == [only]
 
 def t_plain(): c, o = run("get", U + "ok.bin", "-o", d("a"), "--sha256", SHA); return c == 0 and "connections: 4" in o and same(ROOT + "/a/ok.bin") and clean(ROOT + "/a", "ok.bin"), o
+def t_no_downloads_folder():
+    """A new home without ~/Downloads: make the folder, don't name the file after it."""
+    c, o = run("get", U + "ok.bin", home=d("w")); return c == 0 and "DONE" in o and same(ROOT + "/w/Downloads/ok.bin"), o
 def t_redirect(): c, o = run("get", U + "redir", "-o", d("b")); return c == 0 and same(ROOT + "/b/redir"), o
 def t_norange(): c, o = run("get", U + "norange.bin", "-o", d("c")); return c == 0 and "connections: 1" in o and same(ROOT + "/c/norange.bin"), o
 def t_limit(): c, o = run("get", U + "limit.bin", "-o", d("d"), "-n", "8"); return c == 0 and same(ROOT + "/d/limit.bin"), o
@@ -92,7 +95,7 @@ def t_no_aria2():
     p = d("bin"); [os.symlink(shutil.which(x), p + x) for x in ("curl",)]
     c1, o1 = run("get", U + "bare.bin", "-o", d("u"), kill=4, path=p); part = os.stat(ROOT + "/u/bare.bin").st_blocks * 512
     c, o = run("get", U + "bare.bin", "-o", d("u"), path=p)
-    return c1 == 130 and 1e6 < part < len(DATA) and c == 0 and "connections: 1" in o and "Resuming" in o and same(ROOT + "/u/bare.bin") and clean(ROOT + "/u", "bare.bin"), o1 + o
+    return c1 == 130 and 1e6 < part < len(DATA) and c == 0 and "connections: 1" in o and "aria2 is not installed" in o and "Resuming" in o and same(ROOT + "/u/bare.bin") and clean(ROOT + "/u", "bare.bin"), o1 + o
 def t_status():
     c0, o0 = run("status", state="s1")
     with cf.ThreadPoolExecutor(1) as ex:

@@ -21,12 +21,12 @@ python3 dl.py status                    # what is running now: how much, how fas
 
 All options: `dl.py --help`. Exit codes: 0 — done and verified, 1 — interrupted, run the same command again, 2 — the script stopped on purpose, a person must decide.
 
-**What it needs.** `python3` and `curl`, both usually there. `aria2c` makes `get` use several connections; without it the download still works and resumes, one connection at a time. `ffmpeg` is needed for `hls` only. If one is missing and would help, say what it gives and ask before installing (`brew install aria2 ffmpeg` on a Mac). If they say no, go on without it.
+**What it needs.** `python3` and `curl`. On a new Mac the first `git` or `python3` opens Apple's window offering the Command Line Tools: tell the person it is safe to agree, and wait. `aria2c` makes `get` use several connections; without it the download still works and resumes, one connection at a time. `ffmpeg` is needed for `hls` only. If one is missing and would help, say what it gives and ask before installing (`brew install aria2 ffmpeg` on a Mac). No Homebrew, or they say no: go on without it, don't make them set up Homebrew for one file.
 
 ## Steps
 
 1. **See what the link is.** `check` takes a second and catches the usual trouble: a sign-in page instead of a file, an expired link, a server that cannot resume.
-2. **Measure when there is a reason.** A file over a couple of gigabytes, or the question "why is it slow" at any size: `check --speed`. Use the number of connections it advises; it beats the default. Don't promise the measured speed, the real one is lower.
+2. **Measure when there is a reason.** A file over a couple of gigabytes, or the question "why is it slow" at any size: `check --speed`. Use the number of connections it advises; it beats the default. Don't promise the measured speed, the real one is lower. Files under 50 MB are not compared, they end too soon to tell. The measurement downloads for half a minute at full speed and throws it away, so on mobile internet ask first.
 3. **Download.** Asked to download, start right away. Longer than a couple of minutes: run it in the background, because an agent's commands have a time limit. Say roughly how long it will take, and start the watcher.
 4. **It broke: same command.** It continues from the same place. Don't delete the `.aria2` and `.dl.json` files next to the download, it cannot resume without them.
 5. **Trust only the `DONE` line.** The size on disk proves nothing: a file downloaded in parts looks almost full from the first seconds. If the site publishes a checksum (MD5, SHA-1, SHA-256), pass it with `--sum`.
@@ -42,7 +42,7 @@ For anything longer than five minutes, start it without asking. The person shoul
 
 Make sure the reminder was created, and say when the first status will come. The background command may report the end earlier: then give the result once and delete the reminder.
 
-**Codex and other agents without reminders.** Repeat `python3 dl.py status --wait 180` and write the person one line each time. It waits 3 minutes, or returns at once when a download ends or breaks.
+**No `CronCreate`: Codex, subagents, other agents.** Repeat `python3 dl.py status --wait 180` and write the person one line each time. It waits 3 minutes, or returns at once when a download ends or breaks.
 
 A status is one line, not a report. Say more only when something happened:
 
