@@ -2,8 +2,6 @@
 
 A skill for Claude Code and Codex: say "download this" with a link, and the agent brings back a whole file. It splits big files into parts, continues after a break, checks the result, tells you every 3 minutes how it is going, and explains what was slow.
 
-[По-русски ↓](#по-русски)
-
 Made after a 17 GB file kept crawling in the browser. There is no app to install and nothing to configure: the agent runs one small script.
 
 ## Install
@@ -91,28 +89,6 @@ references/findings.md    ← what was measured
 Your own notes for the agent can go into `references/personal.md`; git ignores that file.
 
 After a change: `python3 tests/run.py`, half a minute, no internet needed (the tests use `aria2` and `ffmpeg`).
-
-## Not tested yet
-
-Linux (it should mostly work), Windows (it will not), and a full download started from Codex.
-
-## По-русски
-
-Скилл для Claude Code и Codex. Пишешь «скачай» и ссылку, а агент приносит целый файл: делит его на части, продолжает после обрыва, проверяет, каждые 3 минуты пишет, сколько осталось, и объясняет, что тормозило.
-
-**Поставить.** Напиши своему агенту:
-
-> Поставь мне этот скилл: https://github.com/lepetytt/leppi-dl
-
-Агент спросит, можно ли выполнить команды и выйти в сеть. Это нормально. На новом Mac может появиться окно Apple с предложением поставить Command Line Tools: соглашайся, без них не будет `git` и `python3`.
-
-Потом открой новый чат и попробуй: «скачай `<ссылка>`». В Codex лучше назвать скилл: «скачай через leppi-dl `<ссылка>`».
-
-**Что нужно.** Mac и приложение Claude Code или Codex. Обычный чат на claude.ai не подойдёт. Агент может предложить поставить `aria2` и `ffmpeg`: это бесплатные программы, с первой файлы качаются в несколько потоков, вторая склеивает видео из кусков. Они ставятся через [Homebrew](https://brew.sh). Нет его — пропусти: загрузка и докачка работают и так, просто в один поток.
-
-**Удалить.** Попроси агента: «удали скилл leppi-dl».
-
-**Чего не умеет.** YouTube, защищённое и платное видео, вход на сайты за тебя. Если всё упирается в твой интернет, быстрее не станет, и агент так и скажет.
 
 ## License
 
